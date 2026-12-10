@@ -1,0 +1,276 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email == 'vvajratiya@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidSentiment(s) {
+      return s is map
+        && s.keys().hasAll(['positive', 'negative', 'neutral'])
+        && s.keys().hasOnly(['positive', 'negative', 'neutral'])
+        && s.positive is number && s.positive >= 0 && s.positive <= 100
+        && s.negative is number && s.negative >= 0 && s.negative <= 100
+        && s.neutral is number && s.neutral >= 0 && s.neutral <= 100;
+    }
+
+    function isValidDebateRecord(data) {
+      return data.keys().hasAll([
+          'ownerId', 'mpName', 'mpKey', 'party', 'debateTime', 'sourceFileName',
+          'agencies', 'summaryHeadline', 'executiveSummary', 'topicBullets',
+          'sentiment', 'negativeLevel', 'topWords', 'positiveWords',
+          'negativeWords', 'wordCloudItems', 'relatedPolicies', 'qaGuidance',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'mpName', 'mpKey', 'party', 'debateTime', 'sourceFileName',
+          'agencies', 'summaryHeadline', 'executiveSummary', 'topicBullets',
+          'sentiment', 'negativeLevel', 'topWords', 'positiveWords',
+          'negativeWords', 'wordCloudItems', 'relatedPolicies', 'qaGuidance',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.mpName is string && data.mpName.size() >= 1 && data.mpName.size() <= 120
+        && data.mpKey is string && data.mpKey.size() >= 1 && data.mpKey.size() <= 120
+        && data.party is string && data.party.size() >= 1 && data.party.size() <= 100
+        && data.debateTime is string && data.debateTime.size() <= 80
+        && data.sourceFileName is string && data.sourceFileName.size() <= 200
+        && data.agencies is list && data.agencies.size() <= 20 && (data.agencies.size() == 0 || data.agencies[0] is string)
+        && data.summaryHeadline is string && data.summaryHeadline.size() >= 1 && data.summaryHeadline.size() <= 400
+        && data.executiveSummary is string && data.executiveSummary.size() >= 1 && data.executiveSummary.size() <= 8000
+        && data.topicBullets is list && data.topicBullets.size() <= 20 && (data.topicBullets.size() == 0 || data.topicBullets[0] is map)
+        && isValidSentiment(data.sentiment)
+        && data.negativeLevel is string && data.negativeLevel.size() <= 20 && data.negativeLevel in ['สูง', 'ปานกลาง', 'ต่ำ']
+        && data.topWords is list && data.topWords.size() <= 15 && (data.topWords.size() == 0 || data.topWords[0] is map)
+        && data.positiveWords is list && data.positiveWords.size() <= 15 && (data.positiveWords.size() == 0 || data.positiveWords[0] is map)
+        && data.negativeWords is list && data.negativeWords.size() <= 15 && (data.negativeWords.size() == 0 || data.negativeWords[0] is map)
+        && data.wordCloudItems is list && data.wordCloudItems.size() <= 60 && (data.wordCloudItems.size() == 0 || data.wordCloudItems[0] is map)
+        && data.relatedPolicies is string && data.relatedPolicies.size() <= 6000
+        && data.qaGuidance is list && data.qaGuidance.size() <= 15 && (data.qaGuidance.size() == 0 || data.qaGuidance[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDepartmentGuidance(g) {
+      return g is map
+        && g.keys().hasAll(['coreMessages', 'factsToHighlight', 'pitfallsToAvoid', 'draftStatement'])
+        && g.keys().hasOnly(['coreMessages', 'factsToHighlight', 'pitfallsToAvoid', 'draftStatement'])
+        && g.coreMessages is list && g.coreMessages.size() <= 15 && (g.coreMessages.size() == 0 || g.coreMessages[0] is string)
+        && g.factsToHighlight is list && g.factsToHighlight.size() <= 15 && (g.factsToHighlight.size() == 0 || g.factsToHighlight[0] is string)
+        && g.pitfallsToAvoid is list && g.pitfallsToAvoid.size() <= 15 && (g.pitfallsToAvoid.size() == 0 || g.pitfallsToAvoid[0] is string)
+        && g.draftStatement is string && g.draftStatement.size() <= 4000;
+    }
+
+    function isValidNewsAnalysis(data) {
+      return data.keys().hasAll([
+          'ownerId', 'queryTopic', 'targetDepartment', 'relatedMpName',
+          'latestNewsSummary', 'newsOutlets', 'departmentGuidance',
+          'sources', 'searchQueries', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'queryTopic', 'targetDepartment', 'relatedMpName',
+          'latestNewsSummary', 'newsOutlets', 'departmentGuidance',
+          'sources', 'searchQueries', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.queryTopic is string && data.queryTopic.size() >= 1 && data.queryTopic.size() <= 300
+        && data.targetDepartment is string && data.targetDepartment.size() <= 150
+        && data.relatedMpName is string && data.relatedMpName.size() <= 120
+        && data.latestNewsSummary is string && data.latestNewsSummary.size() >= 1 && data.latestNewsSummary.size() <= 8000
+        && data.newsOutlets is list && data.newsOutlets.size() <= 20 && (data.newsOutlets.size() == 0 || data.newsOutlets[0] is map)
+        && isValidDepartmentGuidance(data.departmentGuidance)
+        && data.sources is list && data.sources.size() <= 25 && (data.sources.size() == 0 || data.sources[0] is map)
+        && data.searchQueries is list && data.searchQueries.size() <= 10 && (data.searchQueries.size() == 0 || data.searchQueries[0] is string)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteStats(data) {
+      return data.keys().hasAll(['totalVisits', 'uniqueUsers', 'updatedAt'])
+        && data.keys().hasOnly(['totalVisits', 'uniqueUsers', 'updatedAt'])
+        && data.totalVisits is number && data.totalVisits >= 0
+        && data.uniqueUsers is number && data.uniqueUsers >= 0
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'photoURL', 'role',
+          'visitCount', 'debateAnalysisCount', 'newsAnalysisCount',
+          'savedDebateCount', 'savedNewsCount', 'firstLoginAt', 'lastActiveAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'photoURL', 'role',
+          'visitCount', 'debateAnalysisCount', 'newsAnalysisCount',
+          'savedDebateCount', 'savedNewsCount',
+          'totalPromptTokens', 'totalOutputTokens', 'totalTokens', 'totalCostUsd',
+          'firstLoginAt', 'lastActiveAt'
+        ])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.role is string && data.role.size() <= 20 && data.role in ['admin', 'user']
+        && data.visitCount is number && data.visitCount >= 0
+        && data.debateAnalysisCount is number && data.debateAnalysisCount >= 0
+        && data.newsAnalysisCount is number && data.newsAnalysisCount >= 0
+        && data.savedDebateCount is number && data.savedDebateCount >= 0
+        && data.savedNewsCount is number && data.savedNewsCount >= 0
+        && (!('totalPromptTokens' in data) || (data.totalPromptTokens is number && data.totalPromptTokens >= 0))
+        && (!('totalOutputTokens' in data) || (data.totalOutputTokens is number && data.totalOutputTokens >= 0))
+        && (!('totalTokens' in data) || (data.totalTokens is number && data.totalTokens >= 0))
+        && (!('totalCostUsd' in data) || (data.totalCostUsd is number && data.totalCostUsd >= 0))
+        && data.firstLoginAt is timestamp
+        && data.lastActiveAt is timestamp;
+    }
+
+    function isValidUsageLog(data) {
+      return data.keys().hasAll([
+          'userId', 'userEmail', 'userDisplayName', 'actionType', 'actionDetail',
+          'model', 'promptTokens', 'outputTokens', 'totalTokens', 'estimatedCostUsd',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'userEmail', 'userDisplayName', 'actionType', 'actionDetail',
+          'model', 'promptTokens', 'outputTokens', 'totalTokens', 'estimatedCostUsd',
+          'createdAt'
+        ])
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 200
+        && data.userDisplayName is string && data.userDisplayName.size() <= 120
+        && data.actionType is string && data.actionType.size() <= 40
+        && data.actionType in ['visit', 'analyze_debate', 'save_debate', 'news_analysis', 'news_monitor', 'save_news']
+        && data.actionDetail is string && data.actionDetail.size() <= 300
+        && data.model is string && data.model.size() <= 80
+        && data.promptTokens is number && data.promptTokens >= 0
+        && data.outputTokens is number && data.outputTokens >= 0
+        && data.totalTokens is number && data.totalTokens >= 0
+        && data.estimatedCostUsd is number && data.estimatedCostUsd >= 0
+        && data.createdAt is timestamp;
+    }
+
+    match /debates/{debateId} {
+      allow get: if isValidId(debateId);
+      allow list: if request.query.limit <= 100;
+      allow create: if isSignedIn() && isValidId(debateId) && isValidDebateRecord(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn() && isValidId(debateId) && isValidDebateRecord(incoming())
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'mpName', 'mpKey', 'party', 'debateTime', 'sourceFileName',
+          'agencies', 'summaryHeadline', 'executiveSummary', 'topicBullets',
+          'sentiment', 'negativeLevel', 'topWords', 'positiveWords',
+          'negativeWords', 'wordCloudItems', 'relatedPolicies', 'qaGuidance',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(debateId);
+    }
+
+    match /news_analyses/{analysisId} {
+      allow get: if isValidId(analysisId);
+      allow list: if request.query.limit <= 100;
+      allow create: if isSignedIn() && isValidId(analysisId) && isValidNewsAnalysis(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn() && isValidId(analysisId) && isValidNewsAnalysis(incoming())
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'queryTopic', 'targetDepartment', 'relatedMpName',
+          'latestNewsSummary', 'newsOutlets', 'departmentGuidance',
+          'sources', 'searchQueries', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(analysisId);
+    }
+
+    match /site_stats/{statId} {
+      allow get: if isValidId(statId) && statId == 'visitors';
+      allow list: if false;
+      allow create: if isValidId(statId) && statId == 'visitors'
+        && isValidSiteStats(incoming())
+        && incoming().totalVisits <= 1
+        && (incoming().uniqueUsers == 0 || (isSignedIn() && incoming().uniqueUsers <= 1))
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(statId) && statId == 'visitors'
+        && isValidSiteStats(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().totalVisits >= existing().totalVisits
+        && incoming().totalVisits <= existing().totalVisits + 1
+        && (incoming().uniqueUsers == existing().uniqueUsers
+            || (isSignedIn()
+                && incoming().uniqueUsers >= existing().uniqueUsers
+                && incoming().uniqueUsers <= existing().uniqueUsers + 1))
+        && incoming().diff(existing()).affectedKeys().hasOnly(['totalVisits', 'uniqueUsers', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (userId == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(userId) && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().keys().hasAll(['totalPromptTokens', 'totalOutputTokens', 'totalTokens', 'totalCostUsd'])
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && (incoming().role == 'user' || (incoming().role == 'admin' && isAdmin()))
+        && incoming().firstLoginAt == request.time
+        && incoming().lastActiveAt == request.time;
+      allow update: if isSignedIn() && isValidId(userId) && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().firstLoginAt == existing().firstLoginAt
+        && incoming().lastActiveAt == request.time
+        && (incoming().role == existing().role || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'photoURL', 'role', 'visitCount',
+          'debateAnalysisCount', 'newsAnalysisCount',
+          'savedDebateCount', 'savedNewsCount',
+          'totalPromptTokens', 'totalOutputTokens', 'totalTokens', 'totalCostUsd',
+          'lastActiveAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /usage_logs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && (resource == null || existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(logId) && isValidUsageLog(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().userEmail == request.auth.token.email
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

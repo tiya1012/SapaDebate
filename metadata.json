@@ -1,0 +1,6 @@
+{
+  "name": "Parliamentary Debate & Media Monitor",
+  "description": "ระบบสรุปการอภิปรายไม่ไว้วางใจ วิเคราะห์ประเด็นและกระแสเชิงลบ พร้อมระบบติดตามข่าวสารจาก Google Search เพื่อจัดทำแนวทางชี้แจงต่อประชาชน",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

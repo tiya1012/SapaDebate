@@ -1,0 +1,375 @@
+{
+  "entities": {
+    "DebateRecord": {
+      "title": "DebateRecord",
+      "description": "Structured analysis of a parliamentary no-confidence debate speech by an MP.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mpName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "mpKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "party": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "debateTime": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "sourceFileName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "agencies": {
+          "type": "array",
+          "description": "Up to 20 mentioned government agencies or departments."
+        },
+        "summaryHeadline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "executiveSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "topicBullets": {
+          "type": "array",
+          "description": "Up to 20 structured topic sections with bullet points."
+        },
+        "sentiment": {
+          "type": "object",
+          "description": "Percentage breakdown of positive, negative, and neutral sentiment."
+        },
+        "negativeLevel": {
+          "type": "string",
+          "enum": ["สูง", "ปานกลาง", "ต่ำ"],
+          "maxLength": 20
+        },
+        "topWords": {
+          "type": "array",
+          "description": "Top 10 most frequent words with counts."
+        },
+        "positiveWords": {
+          "type": "array",
+          "description": "Top 10 positive keywords with counts."
+        },
+        "negativeWords": {
+          "type": "array",
+          "description": "Top 10 negative keywords with counts."
+        },
+        "wordCloudItems": {
+          "type": "array",
+          "description": "Up to 60 weighted terms for the word cloud visualization."
+        },
+        "relatedPolicies": {
+          "type": "string",
+          "maxLength": 6000
+        },
+        "qaGuidance": {
+          "type": "array",
+          "description": "Up to 15 opposition questions paired with department response strategies."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "mpName",
+        "mpKey",
+        "party",
+        "debateTime",
+        "sourceFileName",
+        "agencies",
+        "summaryHeadline",
+        "executiveSummary",
+        "topicBullets",
+        "sentiment",
+        "negativeLevel",
+        "topWords",
+        "positiveWords",
+        "negativeWords",
+        "wordCloudItems",
+        "relatedPolicies",
+        "qaGuidance",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NewsAnalysisRecord": {
+      "title": "NewsAnalysisRecord",
+      "description": "Google Search grounded news analysis and department public communication strategy.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "queryTopic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "targetDepartment": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "relatedMpName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "latestNewsSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "newsOutlets": {
+          "type": "array",
+          "description": "Up to 20 media outlets covering the issue with angle and tone."
+        },
+        "departmentGuidance": {
+          "type": "object",
+          "description": "Recommended communication points, facts, pitfalls, and draft statement."
+        },
+        "sources": {
+          "type": "array",
+          "description": "Up to 25 verified grounding source links from Google Search."
+        },
+        "searchQueries": {
+          "type": "array",
+          "description": "Up to 10 search queries executed by Google Search grounding."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "queryTopic",
+        "targetDepartment",
+        "relatedMpName",
+        "latestNewsSummary",
+        "newsOutlets",
+        "departmentGuidance",
+        "sources",
+        "searchQueries",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteStats": {
+      "title": "SiteStats",
+      "description": "Public non-PII website visitor and registered user counters.",
+      "type": "object",
+      "properties": {
+        "totalVisits": {
+          "type": "number",
+          "description": "Cumulative authenticated website visits."
+        },
+        "uniqueUsers": {
+          "type": "number",
+          "description": "Cumulative unique Gmail accounts registered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["totalVisits", "uniqueUsers", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile, aggregated activity counts, and token/cost usage metrics for admin monitoring.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "user"],
+          "maxLength": 20
+        },
+        "visitCount": {
+          "type": "number"
+        },
+        "debateAnalysisCount": {
+          "type": "number"
+        },
+        "newsAnalysisCount": {
+          "type": "number"
+        },
+        "savedDebateCount": {
+          "type": "number"
+        },
+        "savedNewsCount": {
+          "type": "number"
+        },
+        "totalPromptTokens": {
+          "type": "number"
+        },
+        "totalOutputTokens": {
+          "type": "number"
+        },
+        "totalTokens": {
+          "type": "number"
+        },
+        "totalCostUsd": {
+          "type": "number"
+        },
+        "firstLoginAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "photoURL",
+        "role",
+        "visitCount",
+        "debateAnalysisCount",
+        "newsAnalysisCount",
+        "savedDebateCount",
+        "savedNewsCount",
+        "totalPromptTokens",
+        "totalOutputTokens",
+        "totalTokens",
+        "totalCostUsd",
+        "firstLoginAt",
+        "lastActiveAt"
+      ]
+    },
+    "UsageLog": {
+      "title": "UsageLog",
+      "description": "Append-only per-user activity, token consumption, and estimated cost log entry visible to owner and admin.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "userDisplayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "actionType": {
+          "type": "string",
+          "enum": ["visit", "analyze_debate", "save_debate", "news_analysis", "news_monitor", "save_news"],
+          "maxLength": 40
+        },
+        "actionDetail": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "promptTokens": {
+          "type": "number"
+        },
+        "outputTokens": {
+          "type": "number"
+        },
+        "totalTokens": {
+          "type": "number"
+        },
+        "estimatedCostUsd": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "userEmail",
+        "userDisplayName",
+        "actionType",
+        "actionDetail",
+        "model",
+        "promptTokens",
+        "outputTokens",
+        "totalTokens",
+        "estimatedCostUsd",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/debates/{debateId}": {
+      "schema": { "$ref": "#/entities/DebateRecord" },
+      "description": "Publicly readable (bounded limit <= 100, non-PII) parliamentary debate analyses shown on the landing dashboard. Authenticated verified users may create; owner or admin may update; only admin may delete."
+    },
+    "/news_analyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/NewsAnalysisRecord" },
+      "description": "Publicly readable (bounded limit <= 100, non-PII) Google Search grounded news analyses. Authenticated verified users may create; owner or admin may update; only admin may delete."
+    },
+    "/site_stats/{statId}": {
+      "schema": { "$ref": "#/entities/SiteStats" },
+      "description": "Stores aggregate non-PII visitor counter document at /site_stats/visitors. Public landing page visits may increment totalVisits by +1; only verified Gmail sign-ins may increment uniqueUsers."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores authenticated user profiles (PII), aggregated usage counters, and cumulative token/cost metrics, restricted to owner or admin."
+    },
+    "/usage_logs/{logId}": {
+      "schema": { "$ref": "#/entities/UsageLog" },
+      "description": "Append-only audit trail of per-user actions, tokens, and estimated API cost, readable by the user or admin (vvajratiya@gmail.com)."
+    }
+  }
+}
